@@ -1,0 +1,77 @@
+<%- include('_shell-start') %>
+  <div class="admin-page-heading">
+    <div><p class="eyebrow">Inventory</p><h1>Property management</h1></div>
+    <a class="button" href="/admin/properties/new">Add New Home</a>
+  </div>
+  <form class="admin-toolbar property-admin-filters" action="/admin/properties" method="GET">
+    <label class="sr-only" for="property-search">Search properties</label>
+    <input id="property-search" name="q" value="<%= filters.q %>" placeholder="Search property, city or address" />
+    <label class="sr-only" for="property-category-filter">Category</label>
+    <select id="property-category-filter" name="category">
+      <option value="">All categories</option>
+      <% categories.forEach(category => { %>
+        <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
+      <% }) %>
+    </select>
+    <label class="sr-only" for="property-status-filter">Publication status</label>
+    <select id="property-status-filter" name="status">
+      <option value="">All statuses</option>
+      <% ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'].forEach(status => { %>
+        <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status.toLowerCase() %></option>
+      <% }) %>
+    </select>
+    <label class="sr-only" for="property-sort">Sort properties</label>
+    <select id="property-sort" name="sort">
+      <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+      <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
+      <option value="price-asc" <%= filters.sort === 'price-asc' ? 'selected' : '' %>>Price: low to high</option>
+      <option value="price-desc" <%= filters.sort === 'price-desc' ? 'selected' : '' %>>Price: high to low</option>
+    </select>
+    <button class="button" type="submit">Apply filters</button>
+    <a class="admin-small-button" href="/admin/properties">Clear</a>
+  </form>
+  <% if (homes.length) { %>
+    <div class="admin-table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Location</th><th>Category</th><th>Owner</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% homes.forEach(home => { const status = home.listingStatus || 'PUBLISHED'; %>
+            <tr>
+              <td><a href="/admin/properties/<%= home._id %>"><%= home.houseName || home.title || 'Untitled property' %></a></td>
+              <td><%= home.location || home.city || home.address || 'Location not provided' %></td>
+              <td><%= home.category || 'Home' %></td>
+              <td><%= home.ownerId && home.ownerId.fullName ? home.ownerId.fullName : 'Unowned legacy listing' %></td>
+              <td>₹<%= Number(home.price).toLocaleString('en-IN') %></td>
+              <td><span class="property-status property-status--<%= status.toLowerCase() %>"><%= status %></span></td>
+              <td class="admin-property-actions">
+                <a class="admin-small-button" href="/admin/properties/<%= home._id %>">Details</a>
+                <a class="admin-small-button" href="/admin/properties/<%= home._id %>/edit">Edit</a>
+                <form action="/admin/properties/<%= home._id %>/visibility" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <label class="sr-only" for="status-<%= home._id %>">Change publication status</label>
+                  <select id="status-<%= home._id %>" name="listingStatus" aria-label="Change publication status">
+                    <% ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'].forEach(option => { %>
+                      <option value="<%= option %>" <%= status === option ? 'selected' : '' %>><%= option.toLowerCase() %></option>
+                    <% }) %>
+                  </select>
+                  <button class="admin-small-button" type="submit">Save status</button>
+                </form>
+                <form action="/admin/properties/<%= home._id %>/remove" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button class="admin-danger-button" type="submit" onclick="return confirm('Remove this property? Active or upcoming bookings prevent removal.')">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state admin-empty-state">
+      <h2>No properties match these filters</h2>
+      <p>Adjust your search or add the first property.</p>
+      <a class="button" href="/admin/properties/new">Add New Home</a>
+    </div>
+  <% } %>
+  <%- include('_pagination', { pagination, filters, basePath: '/admin/properties' }) %>
+<%- include('_shell-end') %>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title description">
+  <title id="title">Property photo unavailable</title>
+  <desc id="description">A simple home outline on a warm neutral background.</desc>
+  <rect width="640" height="480" fill="#f3eee7"/>
+  <circle cx="320" cy="210" r="112" fill="#e9dfd3"/>
+  <path d="m248 219 72-61 72 61v81h-49v-54h-46v54h-49z" fill="none" stroke="#9b8170" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  <path d="m225 221 95-81 95 81" fill="none" stroke="#9b8170" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  <text x="320" y="376" fill="#75665b" font-family="Arial, sans-serif" font-size="21" text-anchor="middle">Photo unavailable</text>
+</svg>

@@ -1,0 +1,41 @@
+<%- include('_shell-start') %>
+  <div class="admin-page-heading">
+    <div><p class="eyebrow">Property management</p><h1><%= home.houseName || home.title || 'Property details' %></h1></div>
+    <div class="property-detail-actions">
+      <a class="admin-small-button" href="/admin/properties/<%= home._id %>/edit">Edit property</a>
+      <a class="button-secondary" href="/admin/properties">Back to properties</a>
+    </div>
+  </div>
+  <section class="admin-property-detail">
+    <div class="admin-property-gallery">
+      <% if (imageUrls.length) { imageUrls.slice(0, 9).forEach((imageUrl, index) => { %>
+        <img src="<%= imageUrl %>" alt="<%= home.houseName || 'Property' %> photo <%= index + 1 %>" data-property-image data-property-image-label="<%= home.houseName || 'Property' %>" />
+      <% }) } else { %>
+        <img src="/images/property-placeholder.svg" alt="Property photo unavailable" data-property-image data-property-image-label="Property" data-fallback-applied="true" />
+      <% } %>
+    </div>
+    <div class="admin-property-info">
+      <p><strong>Status:</strong> <%= listingStatus %></p>
+      <p><strong>Location:</strong> <%= home.location || home.city || 'Location not provided' %></p>
+      <p><strong>Full address:</strong> <%= home.address || 'Not provided' %></p>
+      <p><strong>Category:</strong> <%= home.category || 'Home' %></p>
+      <p><strong>Price per night:</strong> ₹<%= Number(home.price).toLocaleString('en-IN') %></p>
+      <p><strong>Capacity:</strong> <%= home.maxGuests || 2 %> guests</p>
+      <p><strong>Bedrooms:</strong> <%= home.bedrooms === undefined ? 'Not provided' : home.bedrooms %></p>
+      <p><strong>Bathrooms:</strong> <%= home.bathrooms === undefined ? 'Not provided' : home.bathrooms %></p>
+      <p><strong>Owner/admin:</strong> <%= home.ownerId && home.ownerId.fullName ? home.ownerId.fullName : 'Unowned legacy listing' %></p>
+      <p><strong>Bookings:</strong> <%= bookingCount %></p>
+      <% if (home.rating !== undefined && home.rating !== null && Number.isFinite(Number(home.rating))) { %>
+        <p><strong>Rating:</strong> ★ <%= home.rating %></p>
+      <% } %>
+    </div>
+  </section>
+  <section class="admin-panel admin-property-description">
+    <h2>Description</h2><p><%= home.description || 'No description provided.' %></p>
+    <h2>Amenities</h2><p><%= home.amenities && home.amenities.length ? home.amenities.join(' · ') : 'Not provided' %></p>
+    <h2>House rules</h2><p><%= home.houseRules || 'Not provided' %></p>
+    <h2>Check-in and check-out</h2>
+    <p>Check-in: <%= home.checkInInfo || 'Not provided' %></p>
+    <p>Check-out: <%= home.checkOutInfo || 'Not provided' %></p>
+  </section>
+<%- include('_shell-end') %>

@@ -1,0 +1,9 @@
+<% if (pagination.pages > 1) { %>
+  <nav class="pagination" aria-label="Table pages">
+    <% const params = new URLSearchParams(); Object.entries(filters || {}).forEach(([key, value]) => { if (value) params.set(key, value); }); %>
+    <% for (let pageNumber = 1; pageNumber <= pagination.pages; pageNumber += 1) { %>
+      <% params.set('page', String(pageNumber)); %>
+      <% if (pageNumber === pagination.page) { %><span aria-current="page"><%= pageNumber %></span><% } else { %><a href="<%= basePath %>?<%= params.toString() %>"><%= pageNumber %></a><% } %>
+    <% } %>
+  </nav>
+<% } %>

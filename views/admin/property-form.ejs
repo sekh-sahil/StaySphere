@@ -1,0 +1,130 @@
+<%- include('_shell-start') %>
+  <div class="admin-page-heading">
+    <div>
+      <p class="eyebrow">Property Management</p>
+      <h1><%= editing ? 'Edit property' : 'Add New Home' %></h1>
+      <p class="muted">Only administrators can add or update property listings.</p>
+    </div>
+    <a class="admin-small-button" href="/admin/properties">Back to properties</a>
+  </div>
+  <form
+    class="admin-panel admin-property-form"
+    action="<%= editing ? `/admin/properties/${home._id}/edit` : '/admin/properties' %>"
+    method="POST"
+    enctype="multipart/form-data"
+    data-admin-property-form
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <% if (editing) { %><input type="hidden" name="imageOrderSubmitted" value="1" /><% } %>
+    <section class="property-form-section">
+      <h2>Property information</h2>
+      <div class="property-form-grid">
+        <div class="field">
+          <label for="houseName">Property name</label>
+          <input id="houseName" name="houseName" maxlength="120" value="<%= home ? home.houseName || home.title || '' : '' %>" required />
+        </div>
+        <div class="field">
+          <label for="location">City or location</label>
+          <input id="location" name="location" list="india-destination-list" maxlength="160" value="<%= home ? home.location || '' : '' %>" placeholder="City, neighbourhood" required />
+          <datalist id="india-destination-list"></datalist>
+        </div>
+        <div class="field property-form-wide">
+          <label for="address">Full address</label>
+          <textarea id="address" name="address" maxlength="500" required><%= home ? home.address || '' : '' %></textarea>
+        </div>
+        <div class="field property-form-wide">
+          <label for="description">Description and highlights</label>
+          <textarea id="description" name="description" maxlength="5000" rows="6" required placeholder="Describe the home, facilities, attractions and guest experience"><%= home ? home.description || '' : '' %></textarea>
+        </div>
+        <div class="field">
+          <label for="category">Property category</label>
+          <select id="category" name="category" data-property-category required>
+            <% categories.forEach(category => { %>
+              <option value="<%= category %>" <%= home && home.category === category ? 'selected' : '' %>><%= category %></option>
+            <% }) %>
+            <option value="Other" <%= home && !categories.includes(home.category) ? 'selected' : '' %>>Other — custom category</option>
+          </select>
+        </div>
+        <div class="field" data-custom-category-field <%= home && !categories.includes(home.category) ? '' : 'hidden' %>>
+          <label for="customCategory">Custom category</label>
+          <input id="customCategory" name="customCategory" maxlength="60" value="<%= home && !categories.includes(home.category) ? home.category : '' %>" />
+        </div>
+        <div class="field">
+          <label for="price">Price per night (INR)</label>
+          <input id="price" name="price" type="number" min="1" max="100000000" step="0.01" value="<%= home ? home.price : '' %>" required />
+        </div>
+        <div class="field">
+          <label for="maxGuests">Maximum guest capacity</label>
+          <input id="maxGuests" name="maxGuests" type="number" min="1" max="50" step="1" value="<%= home ? home.maxGuests || 2 : 2 %>" required />
+        </div>
+        <div class="field">
+          <label for="bedrooms">Bedrooms</label>
+          <input id="bedrooms" name="bedrooms" type="number" min="0" max="100" step="1" value="<%= home && home.bedrooms !== undefined ? home.bedrooms : '' %>" required />
+        </div>
+        <div class="field">
+          <label for="bathrooms">Bathrooms</label>
+          <input id="bathrooms" name="bathrooms" type="number" min="0" max="100" step="0.5" value="<%= home && home.bathrooms !== undefined ? home.bathrooms : '' %>" required />
+        </div>
+        <div class="field">
+          <label for="listingStatus">Publication status</label>
+          <select id="listingStatus" name="listingStatus" required>
+            <% [['DRAFT', 'Draft'], ['PUBLISHED', 'Published'], ['UNPUBLISHED', 'Unpublished']].forEach(([value, label]) => { %>
+              <option value="<%= value %>" <%= (home ? home.listingStatus || 'PUBLISHED' : 'DRAFT') === value ? 'selected' : '' %>><%= label %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="field property-form-wide">
+          <label for="amenities">Amenities</label>
+          <textarea id="amenities" name="amenities" maxlength="2000" placeholder="Wi-Fi, Kitchen, Air conditioning"><%= home && home.amenities ? home.amenities.join(', ') : '' %></textarea>
+          <p class="muted">Separate amenities with commas or new lines; up to 30.</p>
+        </div>
+        <div class="field property-form-wide">
+          <label for="houseRules">House rules</label>
+          <textarea id="houseRules" name="houseRules" maxlength="3000"><%= home ? home.houseRules || '' : '' %></textarea>
+        </div>
+        <div class="field">
+          <label for="checkInInfo">Check-in information</label>
+          <input id="checkInInfo" name="checkInInfo" maxlength="160" value="<%= home ? home.checkInInfo || '' : '' %>" placeholder="For example, after 3:00 PM" />
+        </div>
+        <div class="field">
+          <label for="checkOutInfo">Check-out information</label>
+          <input id="checkOutInfo" name="checkOutInfo" maxlength="160" value="<%= home ? home.checkOutInfo || '' : '' %>" placeholder="For example, before 11:00 AM" />
+        </div>
+      </div>
+    </section>
+
+    <% if (editing && imageUrls.length) { %>
+      <section class="property-form-section">
+        <h2>Current property photos</h2>
+        <p class="muted">Reorder photos with the arrows or remove them from this property. Changes apply when you save.</p>
+        <ol class="admin-image-order-list" data-existing-image-list>
+          <% imageUrls.forEach((imageUrl, index) => { %>
+            <li class="admin-image-order-item" data-existing-image-item>
+              <img src="<%= imageUrl %>" alt="Current property photo <%= index + 1 %>" data-property-image data-property-image-label="Current property" />
+              <input type="hidden" name="imageOrder" value="<%= imageUrl %>" />
+              <div class="admin-image-order-actions">
+                <button class="admin-small-button" type="button" data-image-move="-1" aria-label="Move photo earlier">Move up</button>
+                <button class="admin-small-button" type="button" data-image-move="1" aria-label="Move photo later">Move down</button>
+                <button class="admin-danger-button" type="button" data-image-remove>Remove</button>
+              </div>
+            </li>
+          <% }) %>
+        </ol>
+      </section>
+    <% } %>
+
+    <section class="property-form-section">
+      <h2><%= editing ? 'Add property photos' : 'Property photos' %></h2>
+      <p class="muted">Upload genuine JPEG, PNG or WebP property images. The first new image is used as the cover when no existing photos remain. Each image is limited to 5 MB; up to nine total images.</p>
+      <div class="field">
+        <label for="propertyImages">Select property images</label>
+        <input id="propertyImages" name="propertyImages" type="file" accept="image/jpeg,image/png,image/webp" multiple <%= editing ? '' : 'required' %> data-property-image-input />
+      </div>
+      <ol class="admin-image-order-list" data-new-image-list aria-live="polite"></ol>
+    </section>
+    <div class="property-form-actions">
+      <a class="admin-small-button" href="/admin/properties">Cancel</a>
+      <button class="button" type="submit"><%= editing ? 'Save property changes' : 'Create property' %></button>
+    </div>
+  </form>
+<%- include('_shell-end') %>

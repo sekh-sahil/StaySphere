@@ -1,0 +1,55 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="page-shell">
+      <p class="eyebrow">Your travel plans</p>
+      <h1 class="page-title">Your trips</h1>
+      <p class="page-intro">All your reservations, together in one place.</p>
+      <% if (bookings.length) { %>
+        <div class="trip-list">
+          <% bookings.forEach(booking => { %>
+            <article class="trip-card">
+              <a class="trip-image" href="/homes/<%= booking.homeId %>">
+                <img src="<%= booking.homeSnapshot.photoUrl %>" alt="<%= booking.homeSnapshot.houseName %>" loading="lazy" />
+              </a>
+              <div class="trip-content">
+                <div class="trip-heading">
+                  <div>
+                    <p class="eyebrow"><%= booking.paymentStatus === 'demo' ? 'Demo reservation' : 'Reservation' %></p>
+                    <h2><%= booking.homeSnapshot.houseName %></h2>
+                    <p class="property-location"><%= booking.homeSnapshot.location %></p>
+                  </div>
+                  <span class="status-pill <%= booking.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled' %>"><%= booking.status %></span>
+                </div>
+                <div class="trip-details">
+                  <p><span>Check-in</span><strong><%= new Date(booking.checkIn).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'UTC' }) %></strong></p>
+                  <p><span>Check-out</span><strong><%= new Date(booking.checkOut).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'UTC' }) %></strong></p>
+                  <p><span>Guests</span><strong><%= booking.guests %></strong></p>
+                  <p><span>Nights</span><strong><%= booking.nights %></strong></p>
+                  <p><span>Total</span><strong>₹<%= Number(booking.totalPrice).toLocaleString('en-IN') %></strong></p>
+                </div>
+                <% if (booking.status === 'confirmed' && new Date(booking.checkIn).getTime() - Date.now() > 48 * 60 * 60 * 1000) { %>
+                  <form action="/bookings/<%= booking._id %>/cancel" method="POST" onsubmit="return confirm('Cancel this reservation?')">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button class="button-secondary" type="submit">Cancel reservation</button>
+                    <span class="property-location">Free cancellation until 48 hours before check-in.</span>
+                  </form>
+                <% } else if (booking.status === 'confirmed') { %>
+                  <p class="property-location">Cancellation cutoff: 48 hours before check-in.</p>
+                <% } %>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">⌁</div>
+          <h2>No trips booked yet</h2>
+          <p>When you reserve a stay, you’ll find it here.</p>
+          <a class="button" href="/homes">Explore stays</a>
+        </div>
+      <% } %>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

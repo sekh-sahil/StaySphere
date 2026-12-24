@@ -1,0 +1,74 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="form-shell">
+      <p class="eyebrow">Host your place</p>
+      <h1><%= editing ? "Update your home" : "List a new home" %></h1>
+      <p>Share the details guests need to find their next stay.</p>
+      <form class="form-stack" action="/host/<%= editing ? 'edit-home' : 'add-home' %>" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <% if (editing) { %><input type="hidden" name="id" value="<%= home._id %>" /><% } %>
+        <div class="field">
+          <label for="houseName">Property title</label>
+          <input id="houseName" name="houseName" type="text" maxlength="120" value="<%= home ? home.houseName : '' %>" placeholder="A bright city apartment" required />
+        </div>
+        <div class="field">
+          <label for="location">Location</label>
+          <input id="location" name="location" type="text" maxlength="160" value="<%= home ? home.location : '' %>" placeholder="Neighbourhood, city" required />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="price">Price per night (₹)</label>
+            <input id="price" name="price" type="number" min="1" step="1" value="<%= home ? home.price : '' %>" required />
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+              <% ['Apartment', 'House', 'Cabin', 'Villa', 'Unique stay', 'Home'].forEach(category => { %>
+                <option value="<%= category %>" <%= home && home.category === category ? 'selected' : '' %>><%= category %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="maxGuests">Maximum guests</label>
+            <input id="maxGuests" name="maxGuests" type="number" min="1" max="50" value="<%= home ? home.maxGuests || 2 : 2 %>" required />
+          </div>
+          <div class="field">
+            <label for="rating">Rating (0–5)</label>
+            <input id="rating" name="rating" type="number" min="0" max="5" step="0.1" value="<%= home ? home.rating : 0 %>" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="coverImage">Upload a cover image</label>
+          <input id="coverImage" name="coverImage" type="file" accept="image/jpeg,image/png,image/webp" />
+          <p class="property-location">JPEG, PNG, or WebP; maximum 5 MB. Configure Cloudinary to enable uploads.</p>
+        </div>
+        <div class="field">
+          <label for="photoUrl">Or use a cover image URL</label>
+          <input id="photoUrl" name="photoUrl" type="url" value="<%= home ? home.photoUrl : '' %>" placeholder="https://example.com/photo.jpg" />
+        </div>
+        <div class="field">
+          <label for="photoUrls">Additional image URLs (one per line)</label>
+          <textarea id="photoUrls" name="photoUrls" placeholder="https://example.com/another-photo.jpg"><%= home && home.photos ? home.photos.filter(url => url !== home.photoUrl).join('\n') : '' %></textarea>
+        </div>
+        <div class="field">
+          <label for="galleryImages">Or upload gallery images</label>
+          <input id="galleryImages" name="galleryImages" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+          <p class="property-location">Upload up to eight additional images.</p>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" maxlength="5000" required placeholder="Describe what makes your place special"><%= home ? home.description : '' %></textarea>
+        </div>
+        <div class="field">
+          <label for="amenities">Amenities (comma separated)</label>
+          <input id="amenities" name="amenities" value="<%= home && home.amenities ? home.amenities.join(', ') : '' %>" placeholder="Wi-Fi, Kitchen, Air conditioning" />
+        </div>
+        <button class="button" type="submit"><%= editing ? "Save changes" : "Publish listing" %></button>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

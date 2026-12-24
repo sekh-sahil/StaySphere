@@ -1,0 +1,17 @@
+<%- include('_shell-start') %>
+  <div class="admin-page-heading"><div><p class="eyebrow">Accounts</p><h1>User management</h1></div></div>
+  <form class="admin-toolbar" action="/admin/users" method="GET">
+    <input name="q" value="<%= filters.q %>" placeholder="Search name or email" />
+    <select name="role"><option value="">All roles</option><% ['SUPER_ADMIN','ADMIN','HOST','USER'].forEach(role => { %><option value="<%= role %>" <%= filters.role === role ? 'selected' : '' %>><%= role %></option><% }) %></select>
+    <select name="status"><option value="">All statuses</option><% ['ACTIVE','BLOCKED'].forEach(status => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select>
+    <button class="button" type="submit">Apply</button>
+  </form>
+  <div class="admin-table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  <% users.forEach(user => { %><tr><td><%= user.fullName %></td><td><%= user.email %></td><td>
+    <% if (currentUser.role === 'SUPER_ADMIN') { %><form action="/admin/users/<%= user._id %>/role" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><select name="role"><% ['SUPER_ADMIN','ADMIN','HOST','USER'].forEach(role => { %><option value="<%= role %>" <%= user.role === role ? 'selected' : '' %>><%= role %></option><% }) %></select><button class="admin-small-button" type="submit">Save</button></form><% } else { %><%= user.role || 'USER' %><% } %>
+  </td><td><%= user.accountStatus || 'ACTIVE' %></td><td>
+    <% if (user.accountStatus === 'BLOCKED') { %><form action="/admin/users/<%= user._id %>/unblock" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button class="admin-small-button" type="submit">Unblock</button></form><% } else { %><form action="/admin/users/<%= user._id %>/block" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button class="admin-danger-button" type="submit" onclick="return confirm('Block this account?')">Block</button></form><% } %>
+  </td></tr><% }) %>
+  </tbody></table></div>
+<%- include('_pagination', { pagination, filters, basePath: '/admin/users' }) %>
+<%- include('_shell-end') %>

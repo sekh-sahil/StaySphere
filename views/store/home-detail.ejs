@@ -1,0 +1,85 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="page-shell">
+      <a class="eyebrow" href="/homes">← Back to stays</a>
+      <div class="section-heading">
+        <div>
+          <h1 class="page-title"><%= home.houseName %></h1>
+          <p class="page-intro"><%= home.location %><% if (home.rating !== undefined) { %> · ★ <%= home.rating %><% } %></p>
+        </div>
+        <button class="button-secondary favorite-toggle favorite-toggle--inline <%= isFavourite ? 'is-favorite' : '' %>" type="button" data-home-id="<%= home._id %>" aria-pressed="<%= isFavourite %>" aria-label="<%= isFavourite ? 'Remove from favourites' : 'Add to favourites' %>">
+          <span aria-hidden="true">♡</span> Save
+        </button>
+      </div>
+      <div class="detail-layout">
+        <div>
+          <div class="detail-gallery <%= galleryPhotos.length > 1 ? 'has-photos' : '' %>">
+            <% if (galleryPhotos.length) { %>
+              <% galleryPhotos.slice(0, 5).forEach((photo, index) => { %>
+                <img
+                  src="<%= photo %>"
+                  alt="<%= home.houseName %><%= index ? `, photo ${index + 1}` : '' %>"
+                  data-property-image
+                  data-property-image-label="<%= home.houseName || 'Property' %>"
+                />
+              <% }) %>
+            <% } else { %>
+              <img
+                class="property-image-fallback"
+                src="/images/property-placeholder.svg"
+                alt="Property photo unavailable"
+                data-property-image
+                data-property-image-label="<%= home.houseName || 'Property' %>"
+                data-fallback-applied="true"
+              />
+            <% } %>
+          </div>
+          <div class="detail-copy">
+            <section class="detail-section">
+              <h2>Property details</h2>
+              <p>
+                <%= home.category || 'Home' %> · Up to <%= Number.isInteger(Number(home.maxGuests)) && Number(home.maxGuests) > 0 ? Number(home.maxGuests) : 2 %> guests
+                <% if (home.bedrooms !== undefined && home.bedrooms !== null && Number.isFinite(Number(home.bedrooms))) { %> · <%= Number(home.bedrooms) %> bedrooms<% } %>
+                <% if (home.bathrooms !== undefined && home.bathrooms !== null && Number.isFinite(Number(home.bathrooms))) { %> · <%= Number(home.bathrooms) %> bathrooms<% } %>
+              </p>
+              <% if (home.address) { %><p><%= home.address %></p><% } %>
+            </section>
+            <section class="detail-section">
+              <h2>About this place</h2>
+              <p><%= home.description %></p>
+            </section>
+            <section class="detail-section">
+              <h2>What this place offers</h2>
+              <% if (home.amenities && home.amenities.length) { %>
+                <p><%= home.amenities.join(' · ') %></p>
+              <% } else { %>
+                <p>Comfortable accommodation and a welcoming place to stay.</p>
+              <% } %>
+            </section>
+            <% if (home.houseRules || home.checkInInfo || home.checkOutInfo) { %>
+              <section class="detail-section">
+                <h2>Guest information</h2>
+                <% if (home.houseRules) { %><p><strong>House rules:</strong> <%= home.houseRules %></p><% } %>
+                <% if (home.checkInInfo) { %><p><strong>Check-in:</strong> <%= home.checkInInfo %></p><% } %>
+                <% if (home.checkOutInfo) { %><p><strong>Check-out:</strong> <%= home.checkOutInfo %></p><% } %>
+              </section>
+            <% } %>
+            <section class="detail-section">
+              <h2>Host</h2>
+              <p><%= hostName || home.hostName || 'Host information not provided' %></p>
+            </section>
+          </div>
+        </div>
+        <aside class="detail-aside">
+          <p class="property-price"><strong>₹<%= Number(home.price).toLocaleString('en-IN') %></strong> <span>night</span></p>
+          <p class="property-location"><%= home.category || 'Home' %></p>
+          <p class="property-location">Up to <%= Number.isInteger(Number(home.maxGuests)) && Number(home.maxGuests) > 0 ? Number(home.maxGuests) : 2 %> guests</p>
+          <a class="button full-width" href="/homes/<%= home._id %>/reserve">Book Now</a>
+          <p class="property-location booking-note">No payment is collected. Demo reservations only.</p>
+        </aside>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

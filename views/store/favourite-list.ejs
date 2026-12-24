@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="page-shell">
+      <p class="eyebrow">Saved for later</p>
+      <h1 class="page-title">Your favourites</h1>
+      <p class="page-intro">The places you love, all in one place.</p>
+      <% if (favouriteHomes.length) { %>
+        <div class="property-grid" data-favourites-list>
+          <% favouriteHomes.forEach(home => { %>
+            <%- include('../partials/home-card', { home, favoriteIds }) %>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">♡</div>
+          <h2>Your wishlist is ready when you are</h2>
+          <p>Save a home you love and it will appear here.</p>
+          <a class="button" href="/homes">Explore stays</a>
+        </div>
+      <% } %>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

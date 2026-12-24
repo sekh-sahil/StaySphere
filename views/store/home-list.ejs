@@ -1,0 +1,88 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="page-shell">
+      <p class="eyebrow">Explore the collection</p>
+      <h1 class="page-title">Find your next stay</h1>
+      <p class="page-intro">Search welcoming homes and find the right place for your trip.</p>
+      <form id="home-list-search-form" class="search-panel" action="/homes" method="GET">
+        <div class="field location-search-field">
+          <label for="home-list-search-q">City, address or home name</label>
+          <div class="location-input-row">
+            <input id="home-list-search-q" name="q" type="search" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-list-search-suggestions" aria-expanded="false" value="<%= filters.q || '' %>" placeholder="Search a city, address or home name" />
+            <button class="clear-location-button" type="button" data-clear-location aria-label="Clear location">Clear</button>
+          </div>
+          <div id="home-list-search-suggestions" class="search-suggestions" role="listbox" hidden></div>
+        </div>
+        <div class="field">
+          <label for="category">Type</label>
+          <select id="category" name="category">
+            <option value="">All homes</option>
+            <% categoryOptions.forEach(category => { %>
+              <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label for="guests">Guests</label>
+          <input id="guests" name="guests" type="number" min="1" value="<%= filters.guests || '' %>" placeholder="Any" />
+        </div>
+        <div class="field">
+          <label for="minPrice">Min ₹ / night</label>
+          <input id="minPrice" name="minPrice" type="number" min="0" value="<%= filters.minPrice || '' %>" placeholder="Any" />
+        </div>
+        <div class="field">
+          <label for="maxPrice">Max ₹ / night</label>
+          <input id="maxPrice" name="maxPrice" type="number" min="0" value="<%= filters.maxPrice || '' %>" placeholder="Any" />
+        </div>
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort">
+            <option value="">Recommended</option>
+            <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+            <option value="price-asc" <%= filters.sort === 'price-asc' ? 'selected' : '' %>>Price: low to high</option>
+            <option value="price-desc" <%= filters.sort === 'price-desc' ? 'selected' : '' %>>Price: high to low</option>
+            <option value="rating-desc" <%= filters.sort === 'rating-desc' ? 'selected' : '' %>>Top rated</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="checkIn">Check-in</label>
+          <input id="checkIn" name="checkIn" type="date" value="<%= filters.checkIn || '' %>" />
+        </div>
+        <div class="field">
+          <label for="checkOut">Check-out</label>
+          <input id="checkOut" name="checkOut" type="date" value="<%= filters.checkOut || '' %>" />
+        </div>
+        <button class="button" type="submit">Search</button>
+        <a class="button-secondary" href="/homes">Clear filters</a>
+      </form>
+      <p class="page-intro"><%= pagination.total %> stays match your search.</p>
+      <% if (registeredHomes.length) { %>
+        <div class="property-grid">
+          <% registeredHomes.forEach(home => { %>
+            <%- include('../partials/home-card', { home, favoriteIds }) %>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">⌕</div>
+          <h2>No homes match those filters</h2>
+          <p>Try a different search or clear some filters.</p>
+          <a class="button" href="/homes">Clear filters</a>
+        </div>
+      <% } %>
+      <% if (pagination.pages > 1) { %>
+        <nav class="pagination" aria-label="Search result pages">
+          <% for (let pageNumber = 1; pageNumber <= pagination.pages; pageNumber += 1) { %>
+            <% if (pageNumber === pagination.page) { %>
+              <span aria-current="page"><%= pageNumber %></span>
+            <% } else { %>
+              <a href="/homes?<%= new URLSearchParams({ ...filters, page: String(pageNumber) }).toString() %>"><%= pageNumber %></a>
+            <% } %>
+          <% } %>
+        </nav>
+      <% } %>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

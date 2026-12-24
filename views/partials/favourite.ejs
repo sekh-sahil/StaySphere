@@ -1,0 +1,8 @@
+<button
+  class="favorite-toggle <%= isFavourite ? 'is-favorite' : '' %>"
+  type="button"
+  data-home-id="<%= home._id %>"
+  aria-pressed="<%= Boolean(isFavourite) %>"
+  aria-label="<%= isFavourite ? 'Remove from favourites' : 'Add to favourites' %>">
+  <span aria-hidden="true">♡</span> Save
+</button>

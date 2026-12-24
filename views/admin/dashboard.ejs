@@ -1,0 +1,49 @@
+<%- include('_shell-start') %>
+  <div class="admin-page-heading"><div><p class="eyebrow">Control Center</p><h1>Operations overview</h1></div></div>
+  <section class="admin-stat-grid">
+    <article><span>Total users</span><strong><%= stats.totalUsers %></strong></article>
+    <article><span>Total hosts</span><strong><%= stats.totalHosts %></strong></article>
+    <article><span>Total properties</span><strong><%= stats.totalProperties %></strong></article>
+    <article><span>Published properties</span><strong><%= stats.publishedProperties %></strong></article>
+    <article><span>Draft properties</span><strong><%= stats.draftProperties %></strong></article>
+    <article><span>Unpublished properties</span><strong><%= stats.unpublishedProperties %></strong></article>
+    <article><span>Total bookings</span><strong><%= stats.totalBookings %></strong></article>
+    <article><span>Confirmed</span><strong><%= stats.confirmedBookings %></strong></article>
+    <article><span>Cancelled</span><strong><%= stats.cancelledBookings %></strong></article>
+  </section>
+  <div class="admin-grid">
+    <section class="admin-panel"><h2>30-day booking trend</h2>
+      <% if (trend.length) { const max = Math.max(...trend.map(point => point.count), 1); trend.forEach(point => { %><div class="chart-row"><span><%= point._id %></span><div class="chart-track"><span style="width:<%= Math.max(4, point.count / max * 100) %>%"></span></div><strong><%= point.count %></strong></div><% }) } else { %><p class="muted">No booking activity in the last 30 days.</p><% } %>
+    </section>
+    <section class="admin-panel"><h2>Booking status</h2>
+      <% if (bookingStatuses.length) { bookingStatuses.forEach(point => { %><div class="trend-row"><span><%= point._id %></span><strong><%= point.count %></strong></div><% }) } else { %><p class="muted">No bookings recorded.</p><% } %>
+      <p class="muted">Reservation totals are demo amounts; they are not actual revenue.</p>
+    </section>
+  </div>
+  <div class="admin-page-heading">
+    <a class="button" href="/admin/properties/new">Add New Home</a>
+  </div>
+  <div class="admin-grid">
+    <section class="admin-panel"><h2>User growth · 30 days</h2>
+      <% if (userGrowth.length) { const max = Math.max(...userGrowth.map(point => point.count), 1); userGrowth.forEach(point => { %><div class="chart-row"><span><%= point._id %></span><div class="chart-track"><span style="width:<%= Math.max(4, point.count / max * 100) %>%"></span></div><strong><%= point.count %></strong></div><% }) } else { %><p class="muted">No recent registrations.</p><% } %>
+    </section>
+    <section class="admin-panel"><h2>Property growth · 30 days</h2>
+      <% if (propertyGrowth.length) { const max = Math.max(...propertyGrowth.map(point => point.count), 1); propertyGrowth.forEach(point => { %><div class="chart-row"><span><%= point._id %></span><div class="chart-track"><span style="width:<%= Math.max(4, point.count / max * 100) %>%"></span></div><strong><%= point.count %></strong></div><% }) } else { %><p class="muted">No recent property submissions.</p><% } %>
+    </section>
+  </div>
+  <div class="admin-grid">
+    <section class="admin-panel"><h2>Recent registrations</h2><div class="admin-table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Registered</th></tr></thead><tbody>
+      <% if (recentUsers.length) { recentUsers.forEach(user => { %><tr><td><%= user.fullName %></td><td><%= user.email %></td><td><%= user.role || 'USER' %></td><td><%= user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : '—' %></td></tr><% }) } else { %><tr><td colspan="4">No users found.</td></tr><% } %>
+    </tbody></table></div></section>
+    <section class="admin-panel"><h2>Recent property submissions</h2><div class="admin-table-wrap"><table><thead><tr><th>Property</th><th>Host</th><th>Status</th></tr></thead><tbody>
+      <% if (recentHomes.length) { recentHomes.forEach(home => { %><tr><td><a href="/admin/properties/<%= home._id %>"><%= home.houseName %></a></td><td><%= home.ownerId?.fullName || 'Legacy listing' %></td><td><%= home.listingStatus || 'PUBLISHED' %></td></tr><% }) } else { %><tr><td colspan="3">No properties found.</td></tr><% } %>
+    </tbody></table></div></section>
+  </div>
+  <section class="admin-panel"><h2>Recent bookings</h2><div class="admin-table-wrap"><table><thead><tr><th>Property</th><th>Status</th><th>Created</th></tr></thead><tbody>
+    <% if (recentBookings.length) { recentBookings.forEach(booking => { %><tr><td><a href="/admin/bookings/<%= booking._id %>"><%= booking.homeSnapshot?.houseName || booking.homeId?.houseName || 'Property unavailable' %></a></td><td><span class="status-<%= booking.status %>"><%= booking.status %></span></td><td><%= new Date(booking.createdAt).toLocaleDateString('en-IN') %></td></tr><% }) } else { %><tr><td colspan="3">No bookings yet.</td></tr><% } %>
+  </tbody></table></div></section>
+  <div class="admin-grid">
+    <section class="admin-panel"><h2>Popular locations</h2><% popularLocations.forEach(point => { %><div class="trend-row"><span><%= point._id || 'Unspecified' %></span><strong><%= point.count %></strong></div><% }) %></section>
+    <section class="admin-panel"><h2>Property categories</h2><% categories.forEach(point => { %><div class="trend-row"><span><%= point._id %></span><strong><%= point.count %></strong></div><% }) %></section>
+  </div>
+<%- include('_shell-end') %>

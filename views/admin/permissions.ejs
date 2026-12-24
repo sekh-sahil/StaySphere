@@ -1,0 +1,6 @@
+<%- include('_shell-start') %>
+  <div class="admin-page-heading"><div><p class="eyebrow">Security</p><h1>Permission matrix</h1></div></div>
+  <div class="admin-table-wrap"><table><thead><tr><th>Role</th><th>Permissions</th></tr></thead><tbody>
+  <% Object.entries(rolePermissions).forEach(([role, permissions]) => { %><tr><td><strong><%= role %></strong></td><td><%= permissions.length ? permissions.join(', ') : 'No administrative permissions' %></td></tr><% }) %>
+  </tbody></table></div>
+<%- include('_shell-end') %>

@@ -1,0 +1,37 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="form-shell">
+      <p class="eyebrow">StaySphere account</p>
+      <h1><%= formTitle %></h1>
+      <p><%= formDescription %></p>
+      <form class="form-stack" action="<%= action %>" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <% if (isRegister) { %>
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="80" required />
+          </div>
+        <% } %>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="<%= isRegister ? 'new-password' : 'current-password' %>" minlength="8" maxlength="128" required />
+        </div>
+        <button class="button" type="submit"><%= submitLabel %></button>
+      </form>
+      <p class="auth-switch">
+        <% if (isRegister) { %>
+          Already have an account? <a href="/login">Log in</a>
+        <% } else { %>
+          <a href="/forgot-password">Forgot your password?</a><br />
+          New to StaySphere? <a href="/register">Create an account</a>
+        <% } %>
+      </p>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

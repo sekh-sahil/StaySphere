@@ -1,0 +1,72 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="page-shell">
+      <p class="eyebrow">Host dashboard</p>
+      <div class="section-heading">
+        <div>
+          <h1 class="page-title">Welcome, <%= currentUser.fullName %></h1>
+          <p class="page-intro">View your properties and keep track of reservations. Property changes are handled by administrators.</p>
+        </div>
+      </div>
+      <section class="stats-grid" aria-label="Hosting statistics">
+        <div class="stats-card"><span>Your properties</span><strong><%= registeredHomes.length %></strong></div>
+        <div class="stats-card"><span>Confirmed reservations</span><strong><%= totalReservations %></strong></div>
+        <div class="stats-card"><span>Upcoming / active stays</span><strong><%= upcomingReservations %></strong></div>
+        <div class="stats-card"><span>Nights booked</span><strong><%= bookedNights %></strong></div>
+      </section>
+      <section class="host-reservations">
+        <div class="section-heading">
+          <div><h2>Upcoming stays</h2><p>Next guest check-ins across your homes.</p></div>
+        </div>
+        <% if (recentReservations.length) { %>
+          <div class="reservation-list">
+            <% recentReservations.forEach(booking => { %>
+              <article class="reservation-row">
+                <div>
+                  <h3><%= booking.homeSnapshot.houseName %></h3>
+                  <p><%= booking.homeSnapshot.location %></p>
+                </div>
+                <div><span>Check-in</span><strong><%= new Date(booking.checkIn).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'UTC' }) %></strong></div>
+                <div><span>Check-out</span><strong><%= new Date(booking.checkOut).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'UTC' }) %></strong></div>
+                <div><span>Guests · <%= booking.nights %> nights</span><strong>₹<%= Number(booking.totalPrice).toLocaleString('en-IN') %></strong></div>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="empty-state compact-empty"><p>No upcoming reservations yet.</p></div>
+        <% } %>
+      </section>
+      <div class="section-heading">
+        <div><h2>Your properties</h2><p>Contact an administrator if property information needs to change.</p></div>
+      </div>
+      <% if (registeredHomes.length) { %>
+        <div class="property-grid">
+          <% registeredHomes.forEach(home => { %>
+            <article class="property-card">
+              <div class="property-image-wrap">
+                <a class="property-image-link" href="/homes/<%= home._id %>"><img class="property-image<%= home.coverImageUrl ? '' : ' property-image-fallback' %>" src="<%= home.coverImageUrl || '/images/property-placeholder.svg' %>" alt="<%= home.coverImageUrl ? home.houseName : 'Property photo unavailable' %>" data-property-image data-property-image-label="<%= home.houseName || 'Property' %>" <%= home.coverImageUrl ? '' : 'data-fallback-applied="true"' %> loading="lazy" /></a>
+                <button class="favorite-toggle <%= favoriteIds.includes(home._id.toString()) ? 'is-favorite' : '' %>" type="button" data-home-id="<%= home._id %>" aria-pressed="<%= favoriteIds.includes(home._id.toString()) %>" aria-label="<%= favoriteIds.includes(home._id.toString()) ? 'Remove from favourites' : 'Add to favourites' %>">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+                </button>
+                <span class="property-category">Active listing</span>
+              </div>
+              <div class="property-card-body">
+                <div class="property-card-heading"><h3><a href="/homes/<%= home._id %>"><%= home.houseName %></a></h3><% if (home.rating !== undefined && home.rating !== null && Number.isFinite(Number(home.rating))) { %><span class="property-rating">★ <%= home.rating %></span><% } %></div>
+                <p class="property-location"><%= home.location %></p>
+                <p class="property-price"><strong>₹<%= Number(home.price).toLocaleString('en-IN') %></strong> <span>night</span></p>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">⌂</div>
+          <h2>No properties are assigned yet</h2>
+          <p>Contact an administrator if a property should be associated with your host account.</p>
+        </div>
+      <% } %>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

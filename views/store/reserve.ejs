@@ -1,0 +1,57 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="page-shell">
+      <a class="eyebrow" href="/homes/<%= home._id %>">← Back to property</a>
+      <h1 class="page-title">Reserve your stay</h1>
+      <p class="page-intro"><%= home.houseName %> · <%= home.location %></p>
+      <div class="detail-layout booking-layout">
+        <form class="booking-form" action="/bookings" method="POST" data-nightly-price="<%= home.price %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="homeId" value="<%= home._id %>" />
+          <div class="form-row">
+            <div class="field">
+              <label for="checkIn">Check-in</label>
+              <input id="checkIn" name="checkIn" type="date" min="<%= minDate %>" required />
+            </div>
+            <div class="field">
+              <label for="checkOut">Check-out</label>
+              <input id="checkOut" name="checkOut" type="date" min="<%= minDate %>" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="guests">Guests (up to <%= home.maxGuests || 2 %>)</label>
+            <select id="guests" name="guests" required>
+              <% for (let count = 1; count <= (home.maxGuests || 2); count++) { %>
+                <option value="<%= count %>"><%= count %> <%= count === 1 ? 'guest' : 'guests' %></option>
+              <% } %>
+            </select>
+          </div>
+          <section class="booking-summary" aria-live="polite">
+            <h2>Price summary</h2>
+            <p><span>₹<%= Number(home.price).toLocaleString('en-IN') %> × <span data-night-count>0</span> nights</span><strong data-total-price>₹0</strong></p>
+            <p class="booking-total"><span>Total (INR)</span><strong data-total-display>₹0</strong></p>
+            <p class="property-location">Demo reservation only. No payment is collected. Maximum stay: <%= maxStayNights %> nights.</p>
+          </section>
+          <button class="button" type="submit">Confirm reservation</button>
+        </form>
+        <aside class="detail-aside booking-property">
+          <img
+            src="<%= home.coverImageUrl || '/images/property-placeholder.svg' %>"
+            alt="<%= home.coverImageUrl ? home.houseName : 'Property photo unavailable' %>"
+            data-property-image
+            data-property-image-label="<%= home.houseName || 'Property' %>"
+            <%= home.coverImageUrl ? '' : 'data-fallback-applied="true"' %>
+          />
+          <p class="eyebrow"><%= home.category || 'Stay' %></p>
+          <h2><%= home.houseName %></h2>
+          <p class="property-location"><%= home.location %></p>
+          <% if (home.rating !== undefined) { %><p class="property-rating">★ <%= home.rating %></p><% } %>
+          <p class="property-price"><strong>₹<%= Number(home.price).toLocaleString('en-IN') %></strong> <span>night</span></p>
+        </aside>
+      </div>
+    </main>
+    <script src="/booking.js" defer></script>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

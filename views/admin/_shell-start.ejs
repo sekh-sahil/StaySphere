@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="admin-shell">
+      <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">Admin menu</button>
+      <button class="admin-sidebar-overlay" type="button" aria-label="Close admin navigation" tabindex="-1" aria-hidden="true"></button>
+      <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation" aria-hidden="false">
+        <p class="eyebrow">StaySphere Admin</p>
+        <nav class="admin-nav">
+          <a class="<%= currentPage === 'admin' ? 'active' : '' %>" href="/admin">Dashboard</a>
+          <a class="<%= currentPage === 'admin-users' ? 'active' : '' %>" href="/admin/users">Users</a>
+          <a class="<%= currentPage === 'admin-hosts' ? 'active' : '' %>" href="/admin/hosts">Hosts</a>
+          <a class="<%= currentPage === 'admin-properties' ? 'active' : '' %>" href="/admin/properties">Properties</a>
+          <a class="<%= currentPage === 'admin-property-create' ? 'active' : '' %>" href="/admin/properties/new">Add New Home</a>
+          <a class="<%= currentPage === 'admin-bookings' ? 'active' : '' %>" href="/admin/bookings">Bookings</a>
+          <a class="<%= currentPage === 'admin-reports' ? 'active' : '' %>" href="/admin/reports">Reports &amp; analytics</a>
+          <% if (currentUser && currentUser.role === 'SUPER_ADMIN') { %>
+            <a class="<%= currentPage === 'admin-permissions' ? 'active' : '' %>" href="/admin/permissions">Permissions</a>
+          <% } %>
+          <a class="<%= currentPage === 'admin-audit' ? 'active' : '' %>" href="/admin/audit">Audit log</a>
+          <a class="<%= currentPage === 'admin-settings' ? 'active' : '' %>" href="/admin/settings">Admin settings</a>
+          <a href="/">Back to website</a>
+          <form action="/logout" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button class="admin-nav-logout" type="submit">Log out</button>
+          </form>
+        </nav>
+      </aside>
+      <section class="admin-content">

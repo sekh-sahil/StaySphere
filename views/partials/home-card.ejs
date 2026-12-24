@@ -1,0 +1,41 @@
+<article class="property-card">
+  <div class="property-image-wrap">
+    <a href="/homes/<%= home._id %>" class="property-image-link" aria-label="View <%= home.houseName %>">
+      <img
+        class="property-image<%= home.coverImageUrl ? '' : ' property-image-fallback' %>"
+        src="<%= home.coverImageUrl || '/images/property-placeholder.svg' %>"
+        alt="<%= home.coverImageUrl ? home.houseName : 'Property photo unavailable' %>"
+        data-property-image
+        data-property-image-label="<%= home.houseName || 'Property' %>"
+        <%= home.coverImageUrl ? '' : 'data-fallback-applied="true"' %>
+        loading="lazy"
+      />
+    </a>
+    <button
+      class="favorite-toggle <%= favoriteIds && favoriteIds.includes(home._id.toString()) ? 'is-favorite' : '' %>"
+      type="button"
+      data-home-id="<%= home._id %>"
+      aria-pressed="<%= favoriteIds && favoriteIds.includes(home._id.toString()) ? 'true' : 'false' %>"
+      aria-label="<%= favoriteIds && favoriteIds.includes(home._id.toString()) ? 'Remove from favourites' : 'Add to favourites' %>">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+    </button>
+    <span class="property-category"><%= home.category || 'Home' %></span>
+  </div>
+  <div class="property-card-body">
+    <div class="property-card-heading">
+      <h3><a href="/homes/<%= home._id %>"><%= home.houseName || home.title || 'Stay' %></a></h3>
+      <% if (home.rating !== undefined && home.rating !== null && Number.isFinite(Number(home.rating))) { %><span class="property-rating">★ <%= home.rating %></span><% } %>
+    </div>
+    <p class="property-location"><%= home.location || home.city || home.cityName || home.address || home.addressLine || home.streetAddress || 'Location not provided' %></p>
+    <p class="property-location">
+      <%= Number.isInteger(Number(home.maxGuests)) && Number(home.maxGuests) > 0 ? Number(home.maxGuests) : 2 %> guests
+      <% if (home.bedrooms !== undefined && home.bedrooms !== null && Number.isFinite(Number(home.bedrooms))) { %> · <%= Number(home.bedrooms) %> bedrooms<% } %>
+      <% if (home.bathrooms !== undefined && home.bathrooms !== null && Number.isFinite(Number(home.bathrooms))) { %> · <%= Number(home.bathrooms) %> bathrooms<% } %>
+    </p>
+    <p class="property-price"><strong>₹<%= Number(home.price).toLocaleString('en-IN') %></strong> <span>night</span></p>
+    <div class="property-card-actions">
+      <a class="button button-secondary search-details-button" href="/homes/<%= home._id %>">View Details</a>
+      <a class="button search-details-button" href="/homes/<%= home._id %>/reserve">Book Now</a>
+    </div>
+  </div>
+</article>

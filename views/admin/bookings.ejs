@@ -1,0 +1,8 @@
+<%- include('_shell-start') %>
+  <div class="admin-page-heading"><div><p class="eyebrow">Reservations</p><h1>Booking management</h1></div></div>
+  <form class="admin-toolbar" action="/admin/bookings" method="GET"><select name="status"><option value="">All statuses</option><% ['confirmed','cancelled'].forEach(status => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select><button class="button" type="submit">Filter</button></form>
+  <div class="admin-table-wrap"><table><thead><tr><th>Property</th><th>Guest</th><th>Dates</th><th>Guests</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody>
+  <% bookings.forEach(booking => { %><tr><td><%= booking.homeSnapshot?.houseName || 'Property unavailable' %></td><td><%= booking.userId?.fullName || 'Session guest' %></td><td><%= new Date(booking.checkIn).toLocaleDateString('en-IN') %> – <%= new Date(booking.checkOut).toLocaleDateString('en-IN') %></td><td><%= booking.guests %></td><td>₹<%= booking.totalPrice %> demo</td><td><span class="status-<%= booking.status %>"><%= booking.status %></span></td><td><% if (booking.status === 'confirmed') { %><form action="/admin/bookings/<%= booking._id %>/cancel" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button class="admin-danger-button" type="submit" onclick="return confirm('Cancel this demo booking and release nights?')">Cancel</button></form><% } %></td></tr><% }) %>
+  </tbody></table></div>
+<%- include('_pagination', { pagination, filters, basePath: '/admin/bookings' }) %>
+<%- include('_shell-end') %>

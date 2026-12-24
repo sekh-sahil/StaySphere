@@ -1,0 +1,95 @@
+<%- include('../partials/head') %>
+  <body>
+    <%- include('../partials/nav') %>
+    <main>
+      <section class="hero page-shell">
+        <div class="hero-content">
+          <p class="eyebrow">A stay that feels like yours</p>
+          <h1>Find a place to feel at home.</h1>
+          <p>Discover thoughtfully chosen homes for weekends away, long stays, and everything in between.</p>
+          <form id="home-search-form" class="home-search-form" action="/homes" method="GET" role="search">
+            <div class="home-search-main">
+              <div class="field location-search-field">
+                <label for="home-search-q">Location or home name</label>
+                <div class="location-input-row">
+                  <input id="home-search-q" name="q" type="search" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-search-suggestions" aria-expanded="false" placeholder="Search city, address or home name" />
+                  <button class="clear-location-button" type="button" data-clear-location aria-label="Clear location">Clear</button>
+                </div>
+                <div id="home-search-suggestions" class="search-suggestions" role="listbox" hidden></div>
+              </div>
+              <button class="button" type="submit">Search stays</button>
+            </div>
+            <div class="home-search-filters">
+              <div class="field">
+                <label for="home-search-category">Property type</label>
+                <select id="home-search-category" name="category">
+                  <option value="">All types</option>
+                  <% categoryOptions.forEach(category => { %>
+                    <option value="<%= category %>"><%= category %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="field">
+                <label for="home-search-guests">Guests</label>
+                <input id="home-search-guests" name="guests" type="number" min="1" max="50" step="1" placeholder="Any" />
+              </div>
+              <div class="field">
+                <label for="home-search-min-price">Min ₹ / night</label>
+                <input id="home-search-min-price" name="minPrice" type="number" min="0" step="1" placeholder="Any" />
+              </div>
+              <div class="field">
+                <label for="home-search-max-price">Max ₹ / night</label>
+                <input id="home-search-max-price" name="maxPrice" type="number" min="0" step="1" placeholder="Any" />
+              </div>
+              <div class="field">
+                <label for="home-search-check-in">Check-in</label>
+                <input id="home-search-check-in" name="checkIn" type="date" />
+              </div>
+              <div class="field">
+                <label for="home-search-check-out">Check-out</label>
+                <input id="home-search-check-out" name="checkOut" type="date" />
+              </div>
+              <div class="field">
+                <label for="home-search-sort">Sort by</label>
+                <select id="home-search-sort" name="sort">
+                  <option value="recommended">Recommended</option>
+                  <option value="newest">Newest</option>
+                  <option value="price-asc">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                  <option value="rating-desc">Top rated</option>
+                </select>
+              </div>
+              <input name="page" type="hidden" value="1" />
+              <button class="button-secondary" type="reset">Clear filters</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section class="page-shell" aria-labelledby="featured-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="featured-title">Places guests love</h2>
+            <p id="home-search-summary">Find your next memorable stay.</p>
+          </div>
+          <a href="/homes">See all stays&nbsp; →</a>
+        </div>
+        <p id="home-search-status" class="home-search-status" role="status" aria-live="polite"></p>
+        <div id="home-search-state" class="home-search-state" hidden></div>
+        <% if (registeredHomes.length) { %>
+          <div id="home-search-results" class="property-grid">
+            <% registeredHomes.slice(0, 8).forEach(home => { %>
+              <%- include('../partials/home-card', { home, favoriteIds }) %>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div id="home-search-results" class="empty-state">
+            <h2>New stays are on their way</h2>
+            <p>Check back soon for available homes.</p>
+          </div>
+        <% } %>
+        <nav id="home-search-pagination" class="pagination" aria-label="Search result pages" hidden></nav>
+      </section>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>
